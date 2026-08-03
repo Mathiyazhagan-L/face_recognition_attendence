@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Face Recognition Attendance System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid var(--bg-card-border);
+        border-radius: 20px;
+        padding: 3rem 2.5rem;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+    }
+
+    .hero-text h1 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero-text p {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        line-height: 1.6;
+        max-width: 600px;
+        margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+
+    .feature-card {
+        background: var(--bg-card);
+        border: 1px solid var(--bg-card-border);
+        border-radius: 16px;
+        padding: 2rem;
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(99, 102, 241, 0.4);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .feature-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: rgba(99, 102, 241, 0.15);
+        color: var(--accent-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .feature-card h3 {
+        font-size: 1.25rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-main);
+    }
+
+    .feature-card p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-text">
+        <h1>AI-Powered Real-Time Attendance System</h1>
+        <p>
+            Seamlessly scan faces, recognize personnel in real time, display instant attendance status, and log records securely in your database.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('attendance') }}" class="btn btn-primary">
+                <i class="fa-solid fa-camera"></i> Launch Live Scanner
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">
+                <i class="fa-solid fa-user-plus"></i> Register Personnel
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="features-grid">
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fa-solid fa-expand"></i>
+        </div>
+        <h3>Multi-Pose Recognition</h3>
+        <p>Encodes and identifies individuals across multiple facial angles (Front, Up, Down, Left, Right) for superior accuracy.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fa-solid fa-bolt"></i>
+        </div>
+        <h3>Instant "Present" Logging</h3>
+        <p>Automatically records date, timestamp, and marks attendance status as Present directly inside your MySQL database.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h3>Unknown Face Detection</h3>
+        <p>Detects unidentified faces, captures snapshot evidence, and logs security entries to protect campus access.</p>
+    </div>
+</div>
+{% endblock %}

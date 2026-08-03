@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block title %}Live Attendance Scanner - Face Recognition System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .scanner-grid {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+        .scanner-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Video Feed Container */
+    .video-card {
+        background: var(--bg-card);
+        border: 1px solid var(--bg-card-border);
+        border-radius: 20px;
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .video-header {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .video-header h2 {
+        font-size: 1.25rem;
+        font-family: 'Space Grotesk', sans-serif;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .live-badge {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .live-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--accent-danger);
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+    }
+
+    .video-frame-wrapper {
+        width: 100%;
+        background: #000;
+        border-radius: 14px;
+        overflow: hidden;
+        position: relative;
+        aspect-ratio: 4/3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .video-frame-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Side Panel */
+    .panel-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .card {
+        background: var(--bg-card);
+        border: 1px solid var(--bg-card-border);
+        border-radius: 18px;
+        padding: 1.5rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Recognition Details Box */
+    .scan-status-card {
+        text-align: center;
+        padding: 1.5rem;
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 14px;
+        border: 1px solid var(--bg-card-border);
+        transition: all 0.3s ease;
+    }
+
+    .scan-status-card.present {
+        border-color: rgba(16, 185, 129, 0.5);
+        background: rgba(16, 185, 129, 0.1);
+    }
+
+    .user-avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    }
+
+    .person-name {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        color: var(--text-main);
+    }
+
+    .person-meta {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+
+    .db-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.25rem;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        background: rgba(16, 185, 129, 0.2);
+        color: #6ee7b7;
+        border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    /* Logs Container */
+    .log-list {
+        list-style: none;
+        max-height: 250px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .log-item {
+        font-size: 0.88rem;
+        padding: 0.75rem;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        color: var(--text-muted);
+    }
+
+    .log-item.success {
+        border-left: 3px solid var(--accent-success);
+        color: var(--text-main);
+    }
+
+    .log-item.unknown {
+        border-left: 3px solid var(--accent-warning);
+    }
+
+    .log-item i {
+        margin-top: 0.15rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="scanner-grid">
+    <!-- Camera View -->
+    <div class="video-card">
+        <div class="video-header">
+            <h2><i class="fa-solid fa-camera"></i> Live Recognition Feed</h2>
+            <div class="live-badge">
+                <span class="live-dot"></span> LIVE SCANNING
+            </div>
+        </div>
+        <div class="video-frame-wrapper">
+            <img src="{{ url_for('video_feed') }}" alt="Camera Stream" id="videoFeed">
+        </div>
+    </div>
+
+    <!-- Side Panel -->
+    <div class="panel-container">
+        <!-- Live Recognized Student Card -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fa-solid fa-id-card"></i> Recognized Personnel
+            </div>
+            <div class="scan-status-card" id="scanCard">
+                <div class="user-avatar" id="userAvatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="person-name" id="displayName">Scanning...</div>
+                <div class="person-meta" id="displayMeta">Position your face in front of the camera</div>
+                <div class="db-status-badge" id="dbStatusBadge">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Waiting for Detection
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fa-solid fa-list-check"></i> Attendance Event Log
+            </div>
+            <ul class="log-list" id="logList">
+                <li class="log-item">
+                    <i class="fa-solid fa-info-circle"></i>
+                    <span>Scanner active. Stand in front of camera to mark attendance.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const eventSource = new EventSource("{{ url_for('attendance_messages') }}");
+    const logList = document.getElementById('logList');
+    const displayName = document.getElementById('displayName');
+    const displayMeta = document.getElementById('displayMeta');
+    const dbStatusBadge = document.getElementById('dbStatusBadge');
+    const scanCard = document.getElementById('scanCard');
+
+    eventSource.onmessage = function(event) {
+        const msg = event.data;
+        const li = document.createElement('li');
+        li.className = 'log-item';
+        
+        if (msg.includes("Attendance registered successfully")) {
+            li.classList.add('success');
+            li.innerHTML = `<i class="fa-solid fa-circle-check" style="color: var(--accent-success);"></i> <span>${msg}</span>`;
+            
+            // Update live card details
+            const nameMatch = msg.match(/Attendance registered successfully for (.+?)\./);
+            if (nameMatch && nameMatch[1]) {
+                const fullName = nameMatch[1];
+                displayName.textContent = fullName;
+                displayMeta.textContent = `Timestamp: ${new Date().toLocaleTimeString()}`;
+                
+                scanCard.classList.add('present');
+                dbStatusBadge.innerHTML = `<i class="fa-solid fa-check"></i> PRESENT IN DATABASE`;
+                dbStatusBadge.style.background = 'rgba(16, 185, 129, 0.2)';
+                dbStatusBadge.style.color = '#6ee7b7';
+            }
+        } else if (msg.includes("Unknown face detected")) {
+            li.classList.add('unknown');
+            li.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color: var(--accent-warning);"></i> <span>${msg}</span>`;
+            
+            displayName.textContent = "Unregistered Person";
+            displayMeta.textContent = "Face not found in database";
+            scanCard.classList.remove('present');
+            dbStatusBadge.innerHTML = `<i class="fa-solid fa-xmark"></i> NOT REGISTERED`;
+            dbStatusBadge.style.background = 'rgba(239, 68, 68, 0.2)';
+            dbStatusBadge.style.color = '#fca5a5';
+        } else {
+            li.innerHTML = `<i class="fa-solid fa-info-circle"></i> <span>${msg}</span>`;
+        }
+
+        logList.prepend(li);
+        
+        // Limit log list to 15 items
+        if (logList.children.length > 15) {
+            logList.removeChild(logList.lastChild);
+        }
+    };
+</script>
+{% endblock %}

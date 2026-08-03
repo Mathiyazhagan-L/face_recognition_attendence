@@ -1,0 +1,9 @@
+{
+    "server": "127.0.0.1",
+    "username": "root",
+    "password": "Mathi@123",
+    "database": "sunwayst_Deep",
+    "personnel_table_name": "personnel",
+    "attendance_table_name": "attendance",
+    "mysql_unknown_name_table": "unknown_faces"
+}

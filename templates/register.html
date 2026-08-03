@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Register Personnel - Face Recognition System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card {
+        max-width: 650px;
+        margin: 0 auto;
+        background: var(--bg-card);
+        border: 1px solid var(--bg-card-border);
+        border-radius: 20px;
+        padding: 2.5rem;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .form-header h2 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-header p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--text-main);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--bg-card-border);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+
+    .file-dropzone {
+        border: 2px dashed var(--bg-card-border);
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        background: rgba(15, 23, 42, 0.4);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .file-dropzone:hover {
+        border-color: var(--accent-primary);
+        background: rgba(99, 102, 241, 0.05);
+    }
+
+    .file-dropzone i {
+        font-size: 2.5rem;
+        color: var(--accent-primary);
+        margin-bottom: 0.75rem;
+    }
+
+    .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="form-header">
+        <h2><i class="fa-solid fa-user-plus"></i> Personnel Registration</h2>
+        <p>Upload a clear face photo and details to enroll into the recognition database.</p>
+    </div>
+
+    <form action="{{ url_for('register') }}" method="POST" enctype="multipart/form-data">
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" for="student_id">Student / Employee ID</label>
+                <input type="text" id="student_id" name="student_id" class="form-control" placeholder="e.g. 23140736" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="university">University / Org</label>
+                <input type="text" id="university" name="university" class="form-control" placeholder="e.g. BCU" required>
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" for="first_name">First Name</label>
+                <input type="text" id="first_name" name="first_name" class="form-control" placeholder="e.g. John" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="last_name">Last Name</label>
+                <input type="text" id="last_name" name="last_name" class="form-control" placeholder="e.g. Doe" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Face Image Upload</label>
+            <div class="file-dropzone" onclick="document.getElementById('face_image').click()">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p style="font-weight: 600; margin-bottom: 0.25rem;">Click to select face image</p>
+                <p style="font-size: 0.85rem; color: var(--text-muted);" id="fileName">Supports JPG, PNG (Ensure 1 face clearly visible)</p>
+                <input type="file" id="face_image" name="face_image" accept="image/*" style="display: none;" onchange="showFileName(this)" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+            <i class="fa-solid fa-check"></i> Register Personnel & Generate Encoding
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function showFileName(input) {
+        if (input.files && input.files[0]) {
+            document.getElementById('fileName').textContent = "Selected: " + input.files[0].name;
+        }
+    }
+</script>
+{% endblock %}
